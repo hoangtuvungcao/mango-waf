@@ -115,3 +115,7 @@ Vui lòng xem tài liệu thiết lập nâng cao tại **[docs/SETUP.md](docs/S
 ##  LICENSE
 
 Dự án được phát hành theo giấy phép [MIT License](LICENSE).
+
+## Donate
+
+Paypal: chosandaccap@gmail.com
