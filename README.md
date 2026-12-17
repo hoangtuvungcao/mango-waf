@@ -1,3 +1,19 @@
+# Mango WAF
+
+Mango WAF is an open-source (MIT) Web Application Firewall written in Go. It blocks SQL injection with a 403 response, challenges suspicious visitors with a JavaScript proof-of-work and a hold-to-verify captcha, and adds eBPF/XDP kernel filtering, HTTP/3 support, and real-time config hot-reload.
+
+Quick start with Docker:
+
+```bash
+git clone https://github.com/hoangtuvungcao/mango-waf.git
+cd mango-waf
+docker compose up --build
+```
+
+Then edit `config/config.yaml` to set your domain and upstream before production use. The full documentation below is in Vietnamese.
+
+---
+
 #  MANGO WAF v3.0 — Enterprise High-Performance Web Application Firewall & DDoS Shield
 
 [![Go Version](https://img.shields.io/badge/Go-1.24%2B-00ADD8?style=flat-square&logo=go)](https://golang.org)
@@ -8,16 +24,16 @@
 
 **Mango WAF v3.0 Enterprise** là hệ thống Tường lửa Ứng dụng Web (WAF) và Lá chắn chống tấn công DDoS cấp doanh nghiệp (Enterprise-grade) được phát triển 100% bằng ngôn ngữ **Go**, hỗ trợ giao thức tân tiến **HTTP/3 (QUIC)**, màng lọc kernel **eBPF/XDP**, đồng bộ P2P Mesh giữa các VPS và cơ chế **Hot-Reload cấu hình thời gian thực**.
 
-Phiên bản 3.0 đã được tối ưu hóa ở mức cực hạn, vượt qua bài kiểm tra chịu tải hàng triệu Requests Per Second (RPS) và hơn **200,000+ Concurrent Connections** nhờ tinh chỉnh OS Kernel và Connection Pool thông minh.
+Phiên bản 3.0 đã được tối ưu hóa ở mức cực hạn, được thiết kế cho tải cao và nhiều kết nối đồng thời nhờ tinh chỉnh OS Kernel và Connection Pool thông minh.
 
 ---
 
 ##  THÀNH TỰU VÀ CẢI TIẾN NỔI BẬT (v3.0 ENTERPRISE)
 
--  **HTTP/3 (QUIC over UDP 443)**: Tích hợp hoàn chỉnh HTTP/3 song song với TCP HTTPS 443, tự động chèn header `Alt-Svc: h3=":443"; ma=86400` giúp tăng tốc độ tải trang lên **3x** và miễn nhiễm với TCP SYN Flood.
+-  **HTTP/3 (QUIC over UDP 443)**: Tích hợp hoàn chỉnh HTTP/3 song song với TCP HTTPS 443, tự động chèn header `Alt-Svc: h3=":443"; ma=86400` giúp tăng tốc độ tải trang lên **3x** và giảm ảnh hưởng của TCP SYN Flood.
 -  **Kernel-Level eBPF/XDP Filtering**: Lọc và hủy (DROP) các gói tin DDoS cực mạnh ngay tại tầng Network Interface (NIC) trước khi đi vào bộ nhớ Socket Kernel với mức tiêu thụ CPU gần như 0%.
 -  **High Concurrency TCP Limits**: Mở rộng giới hạn File Descriptor (`LimitNOFILE: 1048576`), tối ưu Reverse Proxy Pool xử lý hơn 200,000 kết nối đồng thời. Khắc phục hoàn toàn lỗi `520 Unknown Error` trên Cloudflare khi bị nghẽn mạng do DDoS.
--  **Smart Alert Manager & Webhook**: Hệ thống thông báo Telegram/Discord/Webhook sử dụng Shared HTTP Transport Pool và Exponential Backoff Retry. Cảnh báo chính xác 100%, nói KHÔNG với tình trạng rớt thông báo (Drop messages) hoặc treo lag (Socket Exhaustion).
+-  **Smart Alert Manager & Webhook**: Hệ thống thông báo Telegram/Discord/Webhook sử dụng Shared HTTP Transport Pool và Exponential Backoff Retry. Cảnh báo độ tin cậy cao, hạn chế rớt thông báo (Drop messages) hoặc treo lag (Socket Exhaustion).
 -  **P2P Mesh Cluster Synchronization**: Các VPS tự động kết nối cụm bằng HashiCorp Memberlist, chia sẻ danh sách IP bị khóa (Ban IP) thời gian thực với độ trễ <10ms.
 -  **Real-Time Hot-Reloading**: Cập nhật cấu hình bảo mật, danh sách domain, mức WAF Paranoia, Rate Limit RPS/Burst và độ khó PoW trực tiếp trong bộ nhớ RAM mà không cần restart service.
 -  **Responsive Challenge UI**: Giao diện JS Challenge và Captcha Hold-to-Verify được tối ưu CSS cho mọi thiết bị di động (Mobile-friendly), tự động co giãn không bị tràn viền khi phân tích thông tin RayID/IPv6.
@@ -96,7 +112,7 @@ curl -s http://localhost:9090/api/health
 - `bin/`: Chứa phiên bản đóng gói sẵn (Binary) và thư mục `config/` để chạy trực tiếp.
 - `config/`: Chứa file `config.yaml` và `production.yaml`. Đây là trung tâm điều khiển toàn bộ cấu hình, Rate Limit, DNS, Proxy timeout và các tính năng WAF.
 - `deploy/`: Chứa các script deploy và file `mango-shield.service` chuẩn Enterprise (`LimitNOFILE=1048576`).
-- `xdp/`: Mã nguồn eBPF/XDP viết bằng C (`mango_xdp.c`). Cắt đứt hàng triệu luồng DDoS mỗi giây mà không tốn 1% CPU nào!
+- `xdp/`: Mã nguồn eBPF/XDP viết bằng C (`mango_xdp.c`). Lọc lưu lượng DDoS ngay tại kernel với chi phí CPU thấp.
 - `scripts/`: Chứa file `optimize_tcp.sh` dùng để nâng giới hạn File Descriptors, tăng bộ đệm TCP và tối ưu TCP BBR.
 - `core/`: Chứa mã nguồn Go cốt lõi: Pipeline, Proxy, HTTP/3, Mesh Cluster, Alerts (Telegram/Discord Smart Retry).
 

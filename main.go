@@ -31,7 +31,7 @@ var (
 )
 
 func main() {
-	configPath := flag.String("config", "config/default.yaml", "Đường dẫn file cấu hình")
+	configPath := flag.String("config", "config/config.yaml", "Đường dẫn file cấu hình")
 	testConfig := flag.Bool("test", false, "Kiểm tra cú pháp file cấu hình rồi thoát")
 	showVersion := flag.Bool("version", false, "Hiển thị phiên bản")
 	showHelp := flag.Bool("help", false, "Hiển thị trợ giúp")
